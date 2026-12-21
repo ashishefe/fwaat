@@ -263,9 +263,9 @@ def adopt(P, out, url, L, Ps):
         part = part[:end] + f' <a style="white-space:nowrap" href="../meets/{l["id"]}/">Meets “{E(j["name"])}”</a>' + part[end:]
         t = t[:a.end()] + part + t[z:]
     for n, b in keep.items(): (img / n).write_bytes(b)
-    w, u = ('What is this?', '../about/') if about() else ('Make your own cards', config().get('skill')); st = 'style="color:inherit;display:inline-block;padding:12px 0"'
-    t = re.sub(r'(<div id="about">.*?</p>)', lambda m: m[1] + f'<p><a href="../" {st}>More papers</a>' + (f' &nbsp;&nbsp;<a href="{E(u)}" {st}>{w}</a>' if u else '') + '</p>', t, count=1, flags=re.S)
-    if u: t = t.replace('<h2>Section by section</h2>', f'<h2 style="display:flex;justify-content:space-between;align-items:baseline">Section by section<a href="{E(u)}" style="color:var(--soft);font-weight:400;font-size:.875rem;padding:12px 0;margin:-12px 0;text-underline-offset:3px">{w}</a></h2>')
+    w, u = ('What is this?', '../about/') if about() else ('Make your own cards', config().get('skill'))
+    beside = lambda m: f'{m[1]}<h2 style="display:flex;justify-content:space-between;align-items:baseline">{m[2]}<a href="{E(u)}" style="color:var(--soft);font-weight:400;font-size:.875rem;padding:12px 0;margin:-12px 0;text-underline-offset:3px">{w}</a></h2>'
+    if u: t = re.sub(r'()<h2>(Section by section)</h2>', beside, t); t = re.sub(r'(<div id="about">\s*)<h2[^>]*>(.*?)</h2>', beside, t)
     return re.sub(r'<title>.*?</title>', lambda m: f'<title>{E(P["hook"])}</title>\n' + tags(url, P['hook'], P.get('line', '')), t, count=1, flags=re.S)
 def web(goal, every=False):
     if goal.startswith('-'): die('web needs a folder name first')
