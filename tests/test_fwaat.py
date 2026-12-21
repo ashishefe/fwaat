@@ -28,3 +28,15 @@ def test_web_holds_only_approved_work(lib):
 def test_web_never_overwrites_a_strange_folder(lib): d = lib / 'mine'; d.mkdir(); (d / 'x').write_text('keep'); assert run(lib, 'web', str(d))[0] and (d / 'x').read_text() == 'keep'
 def test_rename_changes_every_file(lib): run(lib, 'rename', 'a', 'Card 1 a', 'New name'); assert run(lib, 'words', 'a')[0] == 0 and run(lib, 'links')[0] == 0 and 'a#new-name' in (lib / 'links.json').read_text()
 def test_skill_link_shows_when_set(lib): (lib / 'library.json').write_text('{"site": "https://example.org/x", "skill": "https://example.org/skill"}'); out = lib / 'out'; run(lib, 'web', str(out)); assert all('https://example.org/skill' in (out / p / 'index.html').read_text() for p in ('.', 'a'))
+def test_web_keeps_files_it_did_not_write(lib):
+    out = lib / 'out'; assert run(lib, 'web', str(out))[0] == 0; (out / 'CNAME').write_text('x'); n = lib / 'out.new'; n.mkdir(); (n / 'thesis').write_text('x')
+    assert run(lib, 'web', str(out))[0] and (out / 'CNAME').exists() and (n / 'thesis').exists(); (out / 'CNAME').unlink(); assert run(lib, 'web', str(out))[0] == 0 and (n / 'thesis').exists()
+@pytest.mark.parametrize('a,b', [('Kind: paper', 'Kind: <img src=q onerror=x>'), ('Kind: paper', 'Kind: paper\nPage link: javascript:x')])
+def test_header_cannot_carry_script(lib, a, b): swap(lib / 'a/words.md', a, b); assert run(lib, 'words', 'a')[0]
+def test_page_word_is_escaped(lib): swap(lib / 'a/words.md', 'Kind: paper', 'Kind: paper\nPage word: <img src=q>'); run(lib, 'build', 'a'); assert '<img src=q>' not in (lib / 'a/a.html').read_text()
+def test_drafts_are_marked(lib): swap(lib / 'b/words.md', 'Status: approved', 'Status: draft'); out = lib / 'out'; run(lib, 'web', str(out), '--all'); assert 'do not share' in (out / 'b/index.html').read_text() and 'do not share' not in (out / 'a/index.html').read_text()
+def test_about_page_is_made_and_linked(lib):
+    out = lib / 'out'; run(lib, 'web', str(out)); assert not (out / 'about').exists() and '../about/' not in (out / 'a/index.html').read_text() and 'The paper: Paper a' in (out / 'a/index.html').read_text()
+    (lib / 'about.md').write_text('Title: What?\nLine: A line\n\n## One <b>\nText [here](a/).\n\n- [x](https://example.org/)\n- y\n'); assert run(lib, 'web', str(out))[0] == 0; t = (out / 'about/index.html').read_text()
+    assert '<h2>One &lt;b&gt;</h2><p>Text <a href="../a/">here</a>.</p>' in t and t.count('<li>') == 2 and '../about/' in (out / 'a/index.html').read_text() and 'href="about/"' in (out / 'index.html').read_text()
+def test_about_refuses_script_links(lib): (lib / 'about.md').write_text('Title: T\nLine: L\n\n[x](javascript:y)\n'); assert run(lib, 'web', str(lib / 'out'))[0]

@@ -2,9 +2,9 @@
 
 A skill for Claude that turns a research paper, essay or report into picture cards you can read on a phone. No card holds more than fifty words. You do not need to code.
 
-**See one:** [What is an AI really aiming for?](https://lfe.econforeverybody.com/fwaat/learned-optimization/), made from a 39-page paper.
+**See one:** [What is an AI really aiming for?](https://lfe.econforeverybody.com/fwaat/learned-optimization/), made from a 39-page paper. We built that page first, by hand, and the skill grew out of it. Yours will have the same look and a simpler menu.
 
-Each paper starts with a quick glance of five to seven cards. Longer sections can sit behind it for readers who want more. When you have made more than one, the skill looks for ideas that meet and writes a bridge card that says how they join. Every link waits for your approval.
+Each paper starts with a quick glance, usually five to seven cards. Longer sections can sit behind it for readers who want more. When you have made more than one, the skill looks for ideas that meet and writes a bridge card that says how they join. Claude is told to wait for your approval before any link goes public.
 
 ## Use it in Claude Code
 
@@ -15,13 +15,13 @@ Each paper starts with a quick glance of five to seven cards. Longer sections ca
 
 Your cards go in a folder called `fwaat` in your home folder. To keep them somewhere else, write that path in `~/.config/fwaat-library`. To add rules of your own, put a file called `HOUSE.md` in the library.
 
-**What it needs:** Python 3.10 or later, with Pillow and numpy. The browser check needs [Playwright](https://playwright.dev/python/) with Chromium. The pictures are drawn by OpenAI's [Codex](https://github.com/openai/codex) command-line tool, which needs its own account. Without Codex, put your own pictures in the paper's `pictures` folder.
+**What it needs:** Python 3.12 or later. Ask Claude to set up the rest: Pillow, numpy, [Playwright](https://playwright.dev/python/) with Chromium for the browser check, and Poppler for reading PDFs. OpenAI's [Codex](https://github.com/openai/codex) command-line tool draws the pictures. It needs its own account, sends your picture descriptions to OpenAI and uses up some of your allowance. Without Codex, put your own pictures in the paper's `pictures` folder.
 
 I have not tried it in claude.ai, in ChatGPT, or on Windows. [Tell me what happens](https://github.com/ashishefe/fwaat/issues) if you do.
 
 ## Share the cards
 
-The `web` command writes a folder of plain files that any web host can serve. The link opens in one tap from WhatsApp and shows a title and a picture. The folder holds only the papers and links you have approved.
+The `web` command writes a folder of plain files that any web host can serve. The link opens in one tap from WhatsApp and shows a title and a picture. The folder holds only papers and links marked approved. Each run replaces that folder, so copy it to your site instead of adding files to it.
 
 ## What it gets wrong
 
@@ -43,6 +43,6 @@ The first explainer is made from "[Risks from Learned Optimization](https://arxi
 
 ## For developers
 
-Run the tests with `python3 -m pytest tests`. To make a zip of the skill, run `sh tools/make_zip.sh`.
+Run the tests with `python3 -m pytest tests` (install pytest first). To make a zip of the skill, run `sh tools/make_zip.sh`.
 
 Licensed under the [MIT License](LICENSE).
