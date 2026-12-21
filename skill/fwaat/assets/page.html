@@ -41,7 +41,8 @@ function visit(){
 function label(){
   const D=deck(), n=D?.cards.length; document.body.dataset.view=now.v;
   $('#place').textContent=D?`${D.label}${D.label.endsWith('?')?'':':'} ${now.c+1} of ${n}`:now.v==='all'?'All cards':'Where two ideas meet';
-  $('.marks').innerHTML=D?'<span class="t ours">'+D.cards.map((_,k)=>`<b class="${k===now.c?'on':''}"></b>`).join('')+'</span>':'';
+  $('.marks').innerHTML=D?'<span class="t ours">'+D.cards.map((_,k)=>`<b data-k="${k}" class="${k===now.c?'on':''}"></b>`).join('')+'</span>':'';
+  if(D)$$('.marks b').forEach((m,k)=>m.title=$('h2',D.cards[k]).textContent);
   $('span',zoom).textContent=now.v==='all'?'Close':'All cards';
   for(const v in DECKS)DECKS[v].cards.forEach((e,i)=>{const on=v===now.v&&i===now.c; e.inert=!on; e.classList.toggle('near',on||e.classList.contains('seen'))});
   minis.forEach(m=>{const e=$('#'+CSS.escape(m.dataset.go)), ok=done(e.id); m.classList.toggle('seen',ok); m.setAttribute('aria-label',$('h2',e).textContent+(ok?', read':', not read yet')); now.was===e.id?m.setAttribute('aria-current','true'):m.removeAttribute('aria-current')});
@@ -59,6 +60,7 @@ const jump=n=>{aim=null; history.pushState(n,''); now=n; const go=()=>draw(); st
 addEventListener('popstate',()=>{aim=null; const n=history.state??linked()??now; if(!history.state)history.replaceState(n,'',location.pathname+location.search); now=n; draw()});
 function reach(k,swiped){if(k===now.c)return; now={...now,c:k}; history.replaceState(now,''); label(); if(!swiped)visit(); $('[aria-live]').textContent=`Card ${k+1} of ${deck().cards.length}: ${$('h2',card(now.v,k)).textContent}`; if(scrollY)scrollTo({top:0,behavior:'instant'})}
 function go(k){const D=deck(); if(!D)return; if(k<0){if(now.v!=='quick')history.state?.in?history.back():jump({v:'quick',c:0}); return} if(k>=D.cards.length){$('.onward',D.cards.at(-1))?.click(); return} aim=k; reach(k); $('h2',D.cards[k]).focus({preventScroll:true}); D.el.scrollTo({left:middle(D,k),behavior:still?'instant':'smooth'})}
+$('.marks').addEventListener('click',e=>{const k=e.target.dataset.k; if(k!==undefined&&deck()&&+k!==now.c)go(+k)});
 zoom.onclick=()=>{if(now.v==='all'){history.state?.in?history.back():jump({v:'quick',c:0})}else jump({v:'all',c:0,was:deck()?card(now.v,now.c).id:null,in:1})};
 // The second tap of a double tap must not press whatever has just appeared under the finger.
 let last={t:-1e4,x:0,y:0};

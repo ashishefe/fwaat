@@ -223,15 +223,14 @@ def build(s, draft=False):
     out = P['dir'] / f'{s}.html'; out.write_text(page(P, put, lambda Q: local(P, Q), links(), {p['slug']: p for p in papers()})); print(out, f'{out.stat().st_size // 1024} KB', *(['with these left to fix:', *bad] if bad else []), sep='\n')
 
 # ---- The web version
-FULL = """<style>.which{font-size:.875rem;line-height:1.3;color:var(--soft);margin:0 0 -.5rem}@media(max-width:359px),(max-height:640px){.which{display:none}}#full{position:fixed;top:8px;right:20px;z-index:4;height:44px;padding:0 6px;font:inherit;font-size:.875rem;color:var(--soft);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}@media(max-width:899px){#full{display:none}}</style>
-<script>if(document.fullscreenEnabled&&matchMedia('(hover:hover) and (pointer:fine)').matches){const b=document.createElement('button');b.id='full';const say=()=>b.textContent=document.fullscreenElement?'Leave full screen':'Full screen';say();b.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();document.addEventListener('fullscreenchange',say);document.querySelector('header').after(b)}</script>
+WHICH = """<style>.which{font-size:.875rem;line-height:1.3;color:var(--soft);margin:0 0 -.5rem}@media(max-width:359px),(max-height:640px){.which{display:none}}</style>
 """
 def welcome(t, P):
-    """What a stranger needs on the first card: which paper this is, and where to read about the cards. Full screen, for a computer."""
+    """What a stranger needs on the first card: which paper this is, and where to read about the cards."""
     a = t.index('id="quick"'); z = t.index('</section>', a); c = t[a:z]
     c = re.sub(r'(<h2 )', lambda m: f'<p class="which">The {E(P["kind"])}: {E(P["title"])}</p>\n' + m[1], c, count=1)
     if about(): k = c.rindex('<div class="foot">'); e = c.index('</div>', k); c = c[:e] + '<a href="../about/" style="color:var(--soft);font-size:.875rem;padding:12px 0;text-underline-offset:3px">What is this?</a>' + c[e:]
-    return (t[:a] + c + t[z:]).replace('</body>', FULL + '</body>')
+    return (t[:a] + c + t[z:]).replace('</body>', WHICH + '</body>')
 def about(): f = LIB / 'about.md'; return f.read_text() if f.exists() else ''
 def about_page(out, site, cover):
     """about.md: Title and Line, then ## headings, paragraphs, - lists and [links](address). A link alone on its line stands out."""
@@ -244,7 +243,7 @@ def about_page(out, site, cover):
             if x.startswith('## '): h += f'<h2>{E(x[3:])}</h2>'
             elif x.startswith('- '): h += '<ul>' + ''.join(f'<li>{ln(y[2:])}</li>' for y in x.splitlines()) + '</ul>'
             elif x: h += f'<p{" class=go" if re.fullmatch(r"\[[^]]+\]\([^)]+\)", x) else ""}>{ln(" ".join(x.splitlines()))}</p>'
-    url = f'{site.rstrip("/")}/about/'; css = '<style>.words-page{max-width:640px}.words-page p,.words-page li{font-size:1.06rem;line-height:1.45;margin:0 0 .7rem}section#all.words-page h2{font-size:1.3rem;margin:1.5rem 0 .3rem}.words-page ul{margin:0;padding-left:1.1rem}.words-page a{color:inherit;text-underline-offset:3px}.words-page .go a{display:inline-block;padding:10px 0;font-weight:700;text-decoration-color:var(--red,#b8321f);text-decoration-thickness:2px}</style>'
+    url = f'{site.rstrip("/")}/about/'; css = '<style>.words-page p,.words-page li{font-size:1.06rem;line-height:1.45;margin:0 0 .7rem}section#all.words-page h2{font-size:1.3rem;margin:1.5rem 0 .3rem}.words-page ul{margin:0;padding-left:1.1rem}.words-page a{color:inherit;text-underline-offset:3px}.words-page .go a{display:inline-block;padding:10px 0;font-weight:700;text-decoration-color:var(--red,#b8321f);text-decoration-thickness:2px}</style>'
     (d / 'index.html').write_text(SHELL(H['Title'], tags(url, H['Title'], H['Line']) + css, f'<section class="card single words-page" id="all"><h1>{E(H["Title"])}</h1>{h}<p><a href="../">All the papers</a></p></section>')); preview(cover, d / 'preview.jpg')
 def tags(url, t, d): return f'<link rel="canonical" href="{url}"><meta name="description" content="{E(d)}"><meta property="og:type" content="article"><meta property="og:url" content="{url}"><meta property="og:title" content="{E(t)}"><meta property="og:description" content="{E(d)}"><meta property="og:image" content="{url}preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n'
 def preview(png, out): # what WhatsApp shows: 1200 by 630, on the cards' paper, under 300 KB
